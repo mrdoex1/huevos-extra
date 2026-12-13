@@ -104,30 +104,17 @@ const ESQUINAS = [
 })();
 </script>
 <script>
-/* Pega aquí el enlace CSV de tu Google Sheet publicado (ver instrucciones). */
-const PRECIOS_CSV = "";
-/* Mientras no pegues el enlace, se muestran los precios de ejemplo escritos en los botones. */
-
+/* Los precios se leen del archivo precios.json (mismo sitio). Edita ese archivo para cambiarlos. */
 (async () => {
-  if (!PRECIOS_CSV) return;
   try {
-    const r = await fetch(PRECIOS_CSV + (PRECIOS_CSV.includes("?") ? "&" : "?") + "t=" + Date.now());
-    const texto = await r.text();
-    const precios = {};
-    for (const f of texto.split(/\r?\n/)) {
-      /* separa las columnas aunque vengan entre comillas, ej: media,"4,500" */
-      const col = (f.match(/("([^"]*)"|[^,]*)(,|$)/g) || []).map(c => c.replace(/,$/, "").replace(/^"|"$/g, "").trim());
-      const nombre = (col[0] || "").toLowerCase();
-      const n = parseInt((col[1] || "").replace(/\D/g, ""), 10);
-      if (!nombre || !n) continue;
-      if (nombre.includes("media")) precios.media = n;
-      else if (nombre.includes("bandeja") || nombre.includes("entera") || nombre.includes("30")) precios.bandeja = n;
-    }
+    const r = await fetch("precios.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const precios = await r.json();
     document.querySelectorAll(".precio").forEach(el => {
-      const n = precios[el.dataset.key];
+      const n = parseInt(String(precios[el.dataset.key] ?? "").replace(/\D/g, ""), 10);
       if (n) el.textContent = "$" + n.toLocaleString("es-CL");
     });
-  } catch (e) { /* sin conexión: los botones siguen funcionando sin precio */ }
+  } catch (e) { console.warn("No se pudieron cargar los precios:", e); }
 })();
 </script>
 </body>
