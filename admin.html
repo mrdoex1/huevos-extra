@@ -31,10 +31,8 @@
   <h1>🥚 Panel de precios</h1>
 
   <form id="login" hidden>
-    <p class="sub">Inicia sesión para cambiar los precios.</p>
-    <label for="email">Correo</label>
-    <input id="email" type="email" autocomplete="username" required>
-    <label for="pass">Contraseña</label>
+    <p class="sub">Escribe tu clave para cambiar los precios.</p>
+    <label for="pass">Clave</label>
     <input id="pass" type="password" autocomplete="current-password" required>
     <button type="submit">Entrar</button>
   </form>
@@ -52,44 +50,38 @@
   <p id="msg"></p>
 </main>
 
-<script type="module">
-import { firebaseConfig } from "./config.js";
+<script>
 const $ = id => document.getElementById(id);
 const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = ok ? "ok" : "err"; };
+let clave = localStorage.getItem("clave_huevos") || "";
 
-if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("PEGA")) {
-  msg("Falta configurar Firebase en config.js.", false);
-} else {
-  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-  const { getDatabase, ref, onValue, set, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
-  const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getDatabase(app);
-
-  onAuthStateChanged(auth, user => {
-    $("login").hidden = !!user; $("precios").hidden = !user;
-    if (user) {
-      msg("", true);
-      onValue(ref(db, "precios"), s => {
-        const v = s.val() || {};
-        if (document.activeElement.tagName !== "INPUT") { $("bandeja").value = v.bandeja ?? ""; $("media").value = v.media ?? ""; }
-      });
-    }
-  });
-  $("login").addEventListener("submit", async e => {
-    e.preventDefault(); msg("Entrando…", true);
-    try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); $("pass").value = ""; }
-    catch (err) { msg("No se pudo entrar: revisa el correo y la contraseña.", false); }
-  });
-  $("precios").addEventListener("submit", async e => {
-    e.preventDefault(); $("guardar").disabled = true; msg("Guardando…", true);
-    try {
-      await set(ref(db, "precios"), { bandeja: Number($("bandeja").value), media: Number($("media").value), actualizado: serverTimestamp() });
-      msg("✅ Guardado. Ya se ve en la página.", true);
-    } catch (err) { msg("No se pudo guardar (¿tu cuenta tiene permiso?).", false); }
-    $("guardar").disabled = false;
-  });
-  $("salir").addEventListener("click", () => signOut(auth));
+const mostrar = (dentro) => { $("login").hidden = dentro; $("precios").hidden = !dentro; };
+async function cargar() {
+  const v = await fetch("/api/precios", {cache: "no-store"}).then(r => r.json());
+  $("bandeja").value = v.bandeja || ""; $("media").value = v.media || "";
 }
+async function guardar(body) {
+  return fetch("/api/precios", {method: "POST", headers: {"Content-Type": "application/json", "X-Clave": clave}, body: JSON.stringify(body)});
+}
+async function entrar() {
+  /* Comprueba la clave sin cambiar nada */
+  const r = await guardar({verificar: true});
+  if (r.ok) { mostrar(true); cargar(); return true; }
+  mostrar(false); return false;
+}
+$("login").addEventListener("submit", async e => {
+  e.preventDefault(); clave = $("pass").value; msg("Entrando…", true);
+  if (await entrar()) { localStorage.setItem("clave_huevos", clave); msg("", true); $("pass").value = ""; }
+  else msg("Clave incorrecta.", false);
+});
+$("precios").addEventListener("submit", async e => {
+  e.preventDefault(); $("guardar").disabled = true; msg("Guardando…", true);
+  const r = await guardar({bandeja: Number($("bandeja").value), media: Number($("media").value)});
+  msg(r.ok ? "✅ Guardado. En unos segundos se ve en la página." : "No se pudo guardar (revisa la clave).", r.ok);
+  $("guardar").disabled = false;
+});
+$("salir").addEventListener("click", () => { localStorage.removeItem("clave_huevos"); clave = ""; mostrar(false); });
+if (clave) entrar(); else mostrar(false);
 </script>
 </body>
 </html>
