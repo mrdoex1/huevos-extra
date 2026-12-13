@@ -56,6 +56,8 @@
   .zona p{font-size:.92rem;font-weight:700;margin:.25rem 0 .7rem;color:#5b3512}
   #mapa{width:100%;height:300px;border-radius:16px;overflow:hidden;z-index:0}
   @media (min-width:600px){#mapa{height:360px}}
+  .precio.flash{animation:flash 1.2s ease}
+  @keyframes flash{0%{transform:scale(1.25);background:#FFE29A}100%{transform:scale(1)}}
   small{display:block;margin-top:1.1rem;font-weight:700;color:#5b3512}
   @media (prefers-reduced-motion:reduce){.btn{animation:none}}
 </style>
@@ -103,19 +105,40 @@ const ESQUINAS = [
   mapa.fitBounds(zona.getBounds(), {padding:[12,12]});
 })();
 </script>
-<script>
-/* Los precios se leen del archivo precios.json (mismo sitio). Edita ese archivo para cambiarlos. */
-(async () => {
+<script type="module">
+/* Precios en vivo: se actualizan solos cuando los cambias en /admin.html (sin recargar la página).
+   Si Firebase aún no está configurado en config.js, se leen desde precios.json. */
+import { firebaseConfig } from "./config.js";
+
+const aplicar = (precios, avisar) => {
+  document.querySelectorAll(".precio").forEach(el => {
+    const n = parseInt(String(precios?.[el.dataset.key] ?? "").replace(/\D/g, ""), 10);
+    if (!n) return;
+    const texto = "$" + n.toLocaleString("es-CL");
+    if (el.textContent !== texto) {
+      el.textContent = texto;
+      if (avisar) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+    }
+  });
+};
+const desdeArchivo = async () => {
   try {
     const r = await fetch("precios.json?t=" + Date.now(), {cache: "no-store"});
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const precios = await r.json();
-    document.querySelectorAll(".precio").forEach(el => {
-      const n = parseInt(String(precios[el.dataset.key] ?? "").replace(/\D/g, ""), 10);
-      if (n) el.textContent = "$" + n.toLocaleString("es-CL");
-    });
+    aplicar(await r.json(), false);
   } catch (e) { console.warn("No se pudieron cargar los precios:", e); }
-})();
+};
+
+if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("PEGA")) {
+  desdeArchivo();
+} else {
+  try {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const { getDatabase, ref, onValue } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+    const db = getDatabase(initializeApp(firebaseConfig));
+    let primero = true;
+    onValue(ref(db, "precios"), snap => { aplicar(snap.val(), !primero); primero = false; }, () => desdeArchivo());
+  } catch (e) { console.warn(e); desdeArchivo(); }
+}
 </script>
 </body>
 </html>

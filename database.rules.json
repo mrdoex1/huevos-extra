@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "precios": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'PON_AQUI_TU_CORREO'",
+      ".validate": "newData.hasChildren(['bandeja','media']) && newData.child('bandeja').isNumber() && newData.child('media').isNumber()"
+    }
+  }
+}
