@@ -1,6 +1,6 @@
 """Página de huevos + panel de precios. Un solo archivo, sin base de datos.
 
-Los precios se guardan en datos.json. La clave del panel está en clave.txt (no se sube a GitHub).
+Los precios se guardan en datos.json. Usuario fijo: admin. La contraseña está en clave.txt (no se sube a GitHub).
 """
 import hmac
 import json
@@ -12,6 +12,7 @@ from flask import Flask, jsonify, request, send_from_directory
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATOS = os.path.join(BASE, "datos.json")
 CLAVE = os.path.join(BASE, "clave.txt")
+USUARIO = "admin"  # el usuario es fijo; la contraseña está solo en clave.txt (no se sube a GitHub)
 
 app = Flask(__name__)
 
@@ -25,7 +26,9 @@ def leer_precios():
         return {"bandeja": 0, "media": 0}
 
 
-def clave_correcta(intento):
+def clave_correcta(usuario, intento):
+    if not hmac.compare_digest(usuario.encode(), USUARIO.encode()):
+        return False
     try:
         with open(CLAVE, encoding="utf-8") as f:
             real = f.read().strip()
@@ -53,7 +56,7 @@ def ver_precios():
 
 @app.post("/api/precios")
 def cambiar_precios():
-    if not clave_correcta(request.headers.get("X-Clave", "")):
+    if not clave_correcta(request.headers.get("X-Usuario", ""), request.headers.get("X-Clave", "")):
         time.sleep(1)  # frena a quien pruebe claves al azar
         return jsonify(error="clave incorrecta"), 401
     datos = request.get_json(silent=True) or {}
