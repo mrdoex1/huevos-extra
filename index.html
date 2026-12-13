@@ -106,8 +106,8 @@ const ESQUINAS = [
 })();
 </script>
 <script>
-/* Los precios los entrega el servidor (/api/precios). Se revisan cada 5 segundos y al volver a la pestaña,
-   así que cuando los cambias en /admin se actualizan solos, sin recargar. */
+/* Los precios salen del archivo precios.json del sitio. Se revisan cada 30 segundos y al volver a la pestaña;
+   cuando los cambias en /admin.html, GitHub tarda 1-2 minutos en publicarlos y aquí se actualizan solos. */
 (function () {
   const aplicar = precios => {
     document.querySelectorAll(".precio").forEach(el => {
@@ -121,9 +121,9 @@ const ESQUINAS = [
       }
     });
   };
-  const cargar = () => fetch("/api/precios", {cache: "no-store"}).then(r => r.json()).then(aplicar).catch(() => {});
+  const cargar = () => fetch("precios.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.json()).then(aplicar).catch(() => {});
   cargar();
-  setInterval(cargar, 5000);
+  setInterval(cargar, 30000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) cargar(); });
 })();
 </script>

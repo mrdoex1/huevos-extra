@@ -31,60 +31,76 @@
   <h1>🥚 Panel de precios</h1>
 
   <form id="login" hidden>
-    <p class="sub">Inicia sesión para cambiar los precios.</p>
-    <label for="user">Usuario</label>
-    <input id="user" type="text" autocomplete="username" autocapitalize="none" required>
-    <label for="pass">Contraseña</label>
-    <input id="pass" type="password" autocomplete="current-password" required>
+    <p class="sub">Pega la clave de acceso de GitHub (token). Solo se guarda en este navegador.</p>
+    <label for="token">Clave de acceso (token)</label>
+    <input id="token" type="password" autocomplete="off" autocapitalize="none" required>
     <button type="submit">Entrar</button>
   </form>
 
   <form id="precios" hidden>
-    <p class="sub">Al guardar, la página se actualiza al tiro para quienes la tengan abierta.</p>
+    <p class="sub">Al guardar, la página pública tarda 1 o 2 minutos en mostrar el cambio.</p>
     <label for="bandeja">1 bandeja (30 huevos)</label>
     <div class="monto"><span>$</span><input id="bandeja" type="number" inputmode="numeric" min="0" step="1" required></div>
     <label for="media">Media bandeja (15 huevos)</label>
     <div class="monto"><span>$</span><input id="media" type="number" inputmode="numeric" min="0" step="1" required></div>
     <button type="submit" id="guardar">Guardar precios</button>
-    <button type="button" class="sec" id="salir">Cerrar sesión</button>
+    <button type="button" class="sec" id="salir">Cambiar clave de acceso</button>
   </form>
 
   <p id="msg"></p>
 </main>
 
 <script>
+const REPO = "mrdoex1/huevos-extra", ARCHIVO = "precios.json";
 const $ = id => document.getElementById(id);
 const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = ok ? "ok" : "err"; };
-let clave = localStorage.getItem("clave_huevos") || "";
-let usuario = localStorage.getItem("usuario_huevos") || "";
+let token = localStorage.getItem("gh_token_huevos") || "";
+let sha = "";
 
-const mostrar = (dentro) => { $("login").hidden = dentro; $("precios").hidden = !dentro; };
-async function cargar() {
-  const v = await fetch("/api/precios", {cache: "no-store"}).then(r => r.json());
+const mostrar = dentro => { $("login").hidden = dentro; $("precios").hidden = !dentro; };
+const gh = (ruta, opciones = {}) => fetch("https://api.github.com/repos/" + REPO + ruta, {
+  ...opciones,
+  headers: {"Accept": "application/vnd.github+json", "Authorization": "Bearer " + token, "Content-Type": "application/json"}
+});
+
+async function cargar(soloSha = false) {
+  const r = await gh("/contents/" + ARCHIVO + "?ref=main&t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) return r.status;
+  const d = await r.json();
+  sha = d.sha;
+  if (soloSha) return 200;
+  const v = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g, "")))));
   $("bandeja").value = v.bandeja || ""; $("media").value = v.media || "";
-}
-async function guardar(body) {
-  return fetch("/api/precios", {method: "POST", headers: {"Content-Type": "application/json", "X-Usuario": usuario, "X-Clave": clave}, body: JSON.stringify(body)});
+  return 200;
 }
 async function entrar() {
-  /* Comprueba la clave sin cambiar nada */
-  const r = await guardar({verificar: true});
-  if (r.ok) { mostrar(true); cargar(); return true; }
-  mostrar(false); return false;
+  const estado = await cargar();
+  if (estado === 200) { mostrar(true); return true; }
+  mostrar(false);
+  msg(estado === 401 || estado === 403 || estado === 404 ? "La clave no sirve o no tiene permiso sobre este repositorio." : "No se pudo conectar con GitHub (" + estado + ").", false);
+  return false;
+}
+async function guardarArchivo(intento = 1) {
+  const cuerpo = JSON.stringify({bandeja: Number($("bandeja").value), media: Number($("media").value)}, null, 2) + "\n";
+  const r = await gh("/contents/" + ARCHIVO, {method: "PUT", body: JSON.stringify({
+    message: "Actualiza precios", branch: "main", sha, content: btoa(unescape(encodeURIComponent(cuerpo)))
+  })});
+  if ((r.status === 409 || r.status === 422) && intento === 1) { await cargar(true); return guardarArchivo(2); }
+  if (r.ok) { sha = (await r.json()).content.sha; }
+  return r.ok;
 }
 $("login").addEventListener("submit", async e => {
-  e.preventDefault(); usuario = $("user").value.trim(); clave = $("pass").value; msg("Entrando…", true);
-  if (await entrar()) { localStorage.setItem("clave_huevos", clave); localStorage.setItem("usuario_huevos", usuario); msg("", true); $("pass").value = ""; }
-  else msg("Usuario o contraseña incorrectos.", false);
+  e.preventDefault(); token = $("token").value.trim(); msg("Comprobando…", true);
+  if (await entrar()) { localStorage.setItem("gh_token_huevos", token); msg("", true); $("token").value = ""; }
 });
 $("precios").addEventListener("submit", async e => {
   e.preventDefault(); $("guardar").disabled = true; msg("Guardando…", true);
-  const r = await guardar({bandeja: Number($("bandeja").value), media: Number($("media").value)});
-  msg(r.ok ? "✅ Guardado. En unos segundos se ve en la página." : "No se pudo guardar (revisa la clave).", r.ok);
+  const ok = await guardarArchivo();
+  msg(ok ? "✅ Guardado. En 1 o 2 minutos se ve en la página." : "No se pudo guardar. Revisa la clave de acceso.", ok);
   $("guardar").disabled = false;
 });
-$("salir").addEventListener("click", () => { localStorage.removeItem("clave_huevos"); localStorage.removeItem("usuario_huevos"); clave = ""; usuario = ""; mostrar(false); });
-if (clave && usuario) entrar(); else mostrar(false);
+$("salir").addEventListener("click", () => { localStorage.removeItem("gh_token_huevos"); token = ""; mostrar(false); msg("", true); });
+if (token) entrar(); else mostrar(false);
 </script>
 </body>
 </html>
