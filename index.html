@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huevos Extra Frescos</title>
+<meta name="description" content="Vendemos solo huevos tamaño extra. Consulta el precio por WhatsApp.">
+<meta name="theme-color" content="#FFB703">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(160deg,#FFC933,#F48C06);
+    color:#2B1A0C;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:1.5rem 1rem 2rem;text-align:center;
+  }
+  main{width:100%;max-width:520px}
+  .badge{
+    display:inline-block;background:#6B3E1B;color:#FFE29A;font-weight:800;
+    font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;
+    padding:.4rem .9rem;border-radius:999px;
+  }
+  h1{font-size:clamp(2.4rem,11vw,3.6rem);line-height:1;margin:.9rem 0 .6rem;font-weight:900}
+  h1 span{background:#fff;color:#F48C06;padding:0 .3em;border-radius:.3em;display:inline-block;transform:rotate(-2deg)}
+  .lead{font-size:1.1rem;font-weight:700;margin-bottom:1.2rem}
+  .photo{
+    border:5px solid #fff;border-radius:24px;overflow:hidden;
+    box-shadow:0 14px 30px rgba(107,62,27,.35);aspect-ratio:4/3;background:#fff;
+  }
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+
+  .btn{
+    display:flex;align-items:center;gap:.8rem;width:100%;
+    margin-top:.8rem;background:#25D366;color:#fff;text-decoration:none;
+    padding:.85rem 1rem;border-radius:20px;text-align:left;
+    box-shadow:0 6px 0 #128C7E,0 12px 22px rgba(18,140,126,.35);
+    animation:pulse 2.2s infinite;-webkit-tap-highlight-color:transparent;
+  }
+  .btn .txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+  .btn strong{font-size:1.15rem;font-weight:900}
+  .btn em{font-style:normal;font-size:.85rem;font-weight:700;opacity:.92}
+  .btn:active{transform:translateY(5px);box-shadow:0 2px 0 #128C7E}
+  .btn svg{width:32px;height:32px;flex:none}
+  @keyframes pulse{
+    0%{outline:0 solid rgba(37,211,102,.6);outline-offset:0}
+    70%{outline:14px solid rgba(37,211,102,0);outline-offset:5px}
+    100%{outline:0 solid rgba(37,211,102,0)}
+  }
+  .ask{margin-top:1.2rem;font-weight:800;font-size:1.05rem}
+  .btn.alt{margin-top:1rem;animation:none}
+  .precio{flex:none;background:#fff;color:#128C7E;border-radius:14px;padding:.45rem .8rem;font-size:1.15rem;font-weight:900;white-space:nowrap}
+  .precio:empty{display:none}
+  .zona{margin-top:1.6rem;background:#fff;border-radius:22px;padding:1rem;box-shadow:0 10px 24px rgba(107,62,27,.25);text-align:left}
+  .zona h2{font-size:1.2rem;font-weight:900;color:#6B3E1B}
+  .zona p{font-size:.92rem;font-weight:700;margin:.25rem 0 .7rem;color:#5b3512}
+  #mapa{width:100%;height:300px;border-radius:16px;overflow:hidden;z-index:0}
+  @media (min-width:600px){#mapa{height:360px}}
+  small{display:block;margin-top:1.1rem;font-weight:700;color:#5b3512}
+  @media (prefers-reduced-motion:reduce){.btn{animation:none}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</head>
+<body>
+<main>
+  <span class="badge">🥚 Frescos · Solo tamaño extra</span>
+  <h1>Huevos <span>EXTRA</span></h1>
+  <p class="lead">Solo vendemos huevos tamaño extra, en bandejas de 30. Grandes, frescos y a buen precio.</p>
+
+  <div class="photo">
+    <img src="https://images.unsplash.com/photo-1506976785307-8732e854ad03?auto=format&fit=crop&w=1000&q=75" alt="Bandeja de huevos marrones">
+  </div>
+
+  <p class="ask">Elige y haz tu pedido por WhatsApp:</p>
+  <a class="btn" href="https://wa.me/56959909150?text=Buen%20d%C3%ADa.%20Quiero%20pedir%201%20bandeja%20de%2030%20huevos%20extra." target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 3C9.4 3 4 8.4 4 15.03c0 2.12.55 4.19 1.6 6.01L4 29l8.14-1.56a12.03 12.03 0 0 0 3.9.65h.01C22.68 28.09 28 22.69 28 16.06 28 9.4 22.68 3 16.04 3zm0 22.1c-1.18 0-2.34-.3-3.36-.87l-.24-.14-4.83.93.96-4.7-.16-.25a9.07 9.07 0 0 1-1.4-4.84c0-5 4.08-9.07 9.1-9.07 4.99 0 9.04 4.07 9.04 9.07 0 5-4.05 9.87-9.11 9.87zm5-6.8c-.27-.14-1.62-.8-1.87-.89-.25-.09-.43-.14-.62.14-.18.27-.7.89-.86 1.07-.16.18-.32.2-.59.07-.27-.14-1.15-.42-2.18-1.35-.8-.72-1.35-1.6-1.5-1.87-.16-.27-.02-.42.12-.55.12-.12.27-.32.4-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.62-1.5-.85-2.05-.22-.54-.45-.46-.62-.47h-.53c-.18 0-.48.07-.73.34-.25.27-.96.94-.96 2.3 0 1.35.98 2.66 1.12 2.84.14.18 1.93 2.95 4.68 4.13.65.28 1.16.45 1.56.58.66.21 1.25.18 1.72.11.52-.08 1.62-.66 1.85-1.3.23-.64.23-1.19.16-1.3-.07-.12-.25-.18-.52-.32z"/></svg><span class="txt"><strong>1 bandeja</strong><em>30 huevos</em></span><b class="precio" data-key="bandeja">$8.500</b></a>
+  <a class="btn alt" href="https://wa.me/56959909150?text=Buen%20d%C3%ADa.%20Quiero%20pedir%20media%20bandeja%20(15%20huevos)%20de%20huevos%20extra." target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 3C9.4 3 4 8.4 4 15.03c0 2.12.55 4.19 1.6 6.01L4 29l8.14-1.56a12.03 12.03 0 0 0 3.9.65h.01C22.68 28.09 28 22.69 28 16.06 28 9.4 22.68 3 16.04 3zm0 22.1c-1.18 0-2.34-.3-3.36-.87l-.24-.14-4.83.93.96-4.7-.16-.25a9.07 9.07 0 0 1-1.4-4.84c0-5 4.08-9.07 9.1-9.07 4.99 0 9.04 4.07 9.04 9.07 0 5-4.05 9.87-9.11 9.87zm5-6.8c-.27-.14-1.62-.8-1.87-.89-.25-.09-.43-.14-.62.14-.18.27-.7.89-.86 1.07-.16.18-.32.2-.59.07-.27-.14-1.15-.42-2.18-1.35-.8-.72-1.35-1.6-1.5-1.87-.16-.27-.02-.42.12-.55.12-.12.27-.32.4-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.62-1.5-.85-2.05-.22-.54-.45-.46-.62-.47h-.53c-.18 0-.48.07-.73.34-.25.27-.96.94-.96 2.3 0 1.35.98 2.66 1.12 2.84.14.18 1.93 2.95 4.68 4.13.65.28 1.16.45 1.56.58.66.21 1.25.18 1.72.11.52-.08 1.62-.66 1.85-1.3.23-.64.23-1.19.16-1.3-.07-.12-.25-.18-.52-.32z"/></svg><span class="txt"><strong>Media bandeja</strong><em>15 huevos</em></span><b class="precio" data-key="media">$4.500</b></a>
+  <section class="zona">
+    <h2>📍 Zona de reparto a pie</h2>
+    <p>Repartimos caminando, dentro de la zona marcada: entre Alonso de Ovalle, Dieciocho, Eleuterio Ramírez y Zenteno.</p>
+    <div id="mapa" ></div>
+    <p id="estado-mapa" style="margin:.5rem 0 0;font-size:.8rem;font-weight:700;color:#8a6a45"></p>
+  </section>
+  <small>Te confirmamos por WhatsApp · +56 9 5990 9150</small>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* Zona de reparto a pie: cerrada por Alonso de Ovalle, Dieciocho, Eleuterio Ramírez y Zenteno.
+   Las coordenadas vienen de OpenStreetMap y están escritas aquí, así que no dependen de internet para dibujarse. */
+const ESQUINAS = [
+  [-33.4472096, -70.6581866],   /* Alonso de Ovalle × Dieciocho */
+  [-33.4507293, -70.6574338],   /* Dieciocho × Eleuterio Ramírez */
+  [-33.4496339, -70.6521115],   /* Eleuterio Ramírez × Zenteno */
+  [-33.4461533, -70.6526418]    /* Zenteno × Alonso de Ovalle */
+];
+
+(function () {
+  if (!window.L) return;
+  const mapa = L.map("mapa", {scrollWheelZoom:false}).setView([-33.4485, -70.6548], 17);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, attribution: "Tiles © Esri · Calles © OpenStreetMap"
+  }).addTo(mapa);
+  const zona = L.polygon(ESQUINAS, {color:"#0B6E4F", weight:5, lineJoin:"miter", fillColor:"#25D366", fillOpacity:.35}).addTo(mapa);
+  mapa.fitBounds(zona.getBounds(), {padding:[12,12]});
+})();
+</script>
+<script>
+/* Pega aquí el enlace CSV de tu Google Sheet publicado (ver instrucciones). */
+const PRECIOS_CSV = "";
+/* Mientras no pegues el enlace, se muestran los precios de ejemplo escritos en los botones. */
+
+(async () => {
+  if (!PRECIOS_CSV) return;
+  try {
+    const r = await fetch(PRECIOS_CSV + (PRECIOS_CSV.includes("?") ? "&" : "?") + "t=" + Date.now());
+    const texto = await r.text();
+    const precios = {};
+    for (const f of texto.split(/\r?\n/)) {
+      /* separa las columnas aunque vengan entre comillas, ej: media,"4,500" */
+      const col = (f.match(/("([^"]*)"|[^,]*)(,|$)/g) || []).map(c => c.replace(/,$/, "").replace(/^"|"$/g, "").trim());
+      const nombre = (col[0] || "").toLowerCase();
+      const n = parseInt((col[1] || "").replace(/\D/g, ""), 10);
+      if (!nombre || !n) continue;
+      if (nombre.includes("media")) precios.media = n;
+      else if (nombre.includes("bandeja") || nombre.includes("entera") || nombre.includes("30")) precios.bandeja = n;
+    }
+    document.querySelectorAll(".precio").forEach(el => {
+      const n = precios[el.dataset.key];
+      if (n) el.textContent = "$" + n.toLocaleString("es-CL");
+    });
+  } catch (e) { /* sin conexión: los botones siguen funcionando sin precio */ }
+})();
+</script>
+</body>
+</html>
